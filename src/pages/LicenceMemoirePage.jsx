@@ -192,7 +192,7 @@ if (elapsed >= totalSec) {
     setPaymentRecoveryReason("");
     revokeLastPdfUrl();
     if (paymentRequired && !paymentOrderNumber) {
-      setError("Valide d'abord le paiement Mobile Money avant de lancer la génération.");
+      setError("Valide d'abord le paiement avant de lancer la génération.");
       return;
     }
     setIsGenerating(true);
@@ -362,7 +362,7 @@ try {
   setError(msg);
   if (usedPaymentOrderNumber) {
     setPaymentRecoveryReason(
-      "Votre paiement a été validé, mais le mémoire n'a pas été rendu disponible. Retrouvez votre paiement avec le numéro Mobile Money utilisé, puis relancez la génération sans repayer."
+      "Votre paiement a été validé, mais le mémoire n'a pas été rendu disponible. Consultez vos documents ou contactez le support avec votre référence de paiement, sans repayer."
     );
   }
 } finally {

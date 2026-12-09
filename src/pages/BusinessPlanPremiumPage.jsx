@@ -483,7 +483,7 @@ export default function BusinessPlanPremiumPage() {
     if (!generateDraftFile && !String(form.solution).trim() && !String(form.product).trim())
       return setError("Décris au moins la solution OU le produit/service.");
     if (paymentRequired && !paymentOrderNumber) {
-      return setError("Valide d'abord le paiement Mobile Money avant de lancer la génération.");
+      return setError("Valide d'abord le paiement avant de lancer la génération.");
     }
 
     setLoading(true);
@@ -615,7 +615,7 @@ export default function BusinessPlanPremiumPage() {
       setError(msg);
       if (usedPaymentOrderNumber) {
         setPaymentRecoveryReason(
-          "Votre paiement a été validé, mais le business plan n'a pas été rendu disponible. Retrouvez votre paiement avec le numéro Mobile Money utilisé, puis relancez la génération sans repayer."
+          "Votre paiement a été validé, mais le business plan n'a pas été rendu disponible. Consultez vos documents ou contactez le support avec votre référence de paiement, sans repayer."
         );
       }
       setStatusText("Erreur.");
@@ -646,7 +646,7 @@ export default function BusinessPlanPremiumPage() {
       return;
     }
     if (paymentRequired && !paymentOrderNumber) {
-      setError("Valide d'abord le paiement Mobile Money avant de lancer la correction.");
+      setError("Valide d'abord le paiement avant de lancer la correction.");
       return;
     }
 
@@ -761,7 +761,7 @@ export default function BusinessPlanPremiumPage() {
       setError(msg);
       if (usedPaymentOrderNumber) {
         setPaymentRecoveryReason(
-          "Votre paiement a été validé, mais la correction du business plan n'a pas été rendue disponible. Retrouvez votre paiement avec le numéro Mobile Money utilisé, puis relancez la correction sans repayer."
+          "Votre paiement a été validé, mais la correction du business plan n'a pas été rendue disponible. Consultez vos documents ou contactez le support avec votre référence de paiement, sans repayer."
         );
       }
       setStatusText("Erreur.");

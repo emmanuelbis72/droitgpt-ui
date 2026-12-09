@@ -7,7 +7,7 @@ const sections = [
     items: [
       "Informations de compte, notamment l'adresse email.",
       "Données saisies pour générer un document : business plan, mémoire universitaire, projet ONG/fondation ou autre dossier.",
-      "Informations de paiement Mobile Money nécessaires à la validation d'une transaction.",
+      "Références, montant, devise et statut des paiements nécessaires à leur validation. Les coordonnées de carte bancaire sont saisies chez FlexPaie et ne sont pas reçues par DroitGPT.",
       "Fichiers que l'utilisateur choisit volontairement d'envoyer.",
       "Documents générés, statut de génération et historique associé au compte utilisateur.",
     ],

@@ -57,7 +57,7 @@ export default function ExcelAppsPage() {
     setPaymentRecoveryReason("");
 
     if (paymentRequired && !paymentOrderNumber) {
-      setError("Valide d'abord le paiement Mobile Money avant de lancer la génération.");
+      setError("Valide d'abord le paiement avant de lancer la génération.");
       return;
     }
 
@@ -86,7 +86,7 @@ export default function ExcelAppsPage() {
       setError(String(e?.message || e));
       if (usedPaymentOrderNumber) {
         setPaymentRecoveryReason(
-          "Votre paiement a été validé, mais le progiciel Excel n'a pas été rendu disponible. Retrouvez votre paiement avec le numéro Mobile Money utilisé, puis relancez la génération sans repayer."
+          "Votre paiement a été validé, mais le progiciel Excel n'a pas été rendu disponible. Consultez vos documents ou contactez le support avec votre référence de paiement, sans repayer."
         );
       }
       setStatus("error");
@@ -100,7 +100,7 @@ export default function ExcelAppsPage() {
       setError(data?.message || "Impossible de démarrer la génération.");
       if (usedPaymentOrderNumber) {
         setPaymentRecoveryReason(
-          "Votre paiement a été validé, mais le progiciel Excel n'a pas été rendu disponible. Retrouvez votre paiement avec le numéro Mobile Money utilisé, puis relancez la génération sans repayer."
+          "Votre paiement a été validé, mais le progiciel Excel n'a pas été rendu disponible. Consultez vos documents ou contactez le support avec votre référence de paiement, sans repayer."
         );
       }
       setStatus("error");
@@ -152,7 +152,7 @@ export default function ExcelAppsPage() {
         setError(j.error || "Erreur inconnue");
         if (paidJobRef.current) {
           setPaymentRecoveryReason(
-            "Votre paiement a été validé, mais le progiciel Excel n'a pas été rendu disponible. Retrouvez votre paiement avec le numéro Mobile Money utilisé, puis relancez la génération sans repayer."
+            "Votre paiement a été validé, mais le progiciel Excel n'a pas été rendu disponible. Consultez vos documents ou contactez le support avec votre référence de paiement, sans repayer."
           );
         }
         return;

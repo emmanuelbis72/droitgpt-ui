@@ -37,6 +37,22 @@ export async function startMobileMoneyPayment(apiBase, payload) {
   return readJsonResponse(response);
 }
 
+export async function startCardPayment(apiBase, payload) {
+  const response = await fetch(`${normalizeBase(apiBase)}/payments/card`, {
+    method: "POST",
+    headers: generationHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify({ documentType: payload.documentType }),
+  });
+  return readJsonResponse(response);
+}
+
+export function getCardPayment(reference) {
+  try {
+    const raw = localStorage.getItem(`droitgpt_card_${reference}`);
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+
 export async function recoverPaymentByPhone(apiBase, payload) {
   const response = await fetch(`${normalizeBase(apiBase)}/payments/recover`, {
     method: "POST",
@@ -70,6 +86,9 @@ export function saveStoredPayment(documentType, payment) {
   try {
     if (!payment?.orderNumber) return;
     localStorage.setItem(paymentStorageKey(documentType), JSON.stringify(payment));
+    if (payment.method === "card" && payment.reference) {
+      localStorage.setItem(`droitgpt_card_${payment.reference}`, JSON.stringify(payment));
+    }
   } catch {
     // ignore storage failures
   }

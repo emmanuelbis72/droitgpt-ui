@@ -193,7 +193,7 @@ export default function NgoProjectPremiumPage() {
     if (!String(form.projectTitle).trim()) return setError("Le titre du projet est requis.");
     if (!String(form.organization).trim()) return setError("Le nom de l’ONG / organisation est requis.");
     if (paymentRequired && !paymentOrderNumber) {
-      return setError("Valide d'abord le paiement Mobile Money avant de lancer la génération.");
+      return setError("Valide d'abord le paiement avant de lancer la génération.");
     }
 
     setLoading(true);
@@ -337,7 +337,7 @@ export default function NgoProjectPremiumPage() {
       setError(msg);
       if (usedPaymentOrderNumber) {
         setPaymentRecoveryReason(
-          "Votre paiement a été validé, mais le projet ONG n'a pas été rendu disponible. Retrouvez votre paiement avec le numéro Mobile Money utilisé, puis relancez la génération sans repayer."
+          "Votre paiement a été validé, mais le projet ONG n'a pas été rendu disponible. Consultez vos documents ou contactez le support avec votre référence de paiement, sans repayer."
         );
       }
       setStatusText("Erreur.");

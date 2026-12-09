@@ -59,6 +59,7 @@ import AnnuairePage from "./pages/AnnuairePage.jsx";
 // ✅ Excel Apps (progiciels Excel)
 import ExcelAppsPage from "./pages/ExcelAppsPage.jsx";
 import GeneratedDocumentsPage from "./pages/GeneratedDocumentsPage.jsx";
+import PaymentReturnPage from "./pages/PaymentReturnPage.jsx";
 
 function JusticeLabResultsFallback() {
   try {
@@ -84,6 +85,7 @@ function App() {
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/payments/return" element={<ProtectedRoute><PaymentReturnPage /></ProtectedRoute>} />
             <Route path="/candidature-financement" element={<FundingApplicationAssistantPage />} />
 
             <Route
