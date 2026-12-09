@@ -43,7 +43,7 @@ export default function MobileMoneyPayment({
   openSignal = 0,
   onPaymentReady,
   onRequirementChange,
-  launcherTitle = "Paiement Mobile Money ou Visa",
+  launcherTitle,
   launcherHint = "Cliquez ici pour payer ou vérifier votre transaction.",
   paidMessage = "Paiement confirmé. Vous pouvez lancer la génération.",
   className = "",
@@ -60,6 +60,8 @@ export default function MobileMoneyPayment({
 
   const docConfig = config?.documents?.[documentType] || null;
   const requiresPayment = config?.requiresPayment !== false;
+  const cardAvailable = config?.methods?.card === true;
+  const useCard = cardAvailable && method === "card";
   const isDark = variant === "dark";
 
   const shell = isDark
@@ -164,7 +166,7 @@ export default function MobileMoneyPayment({
     setError("");
     setStarting(true);
     try {
-      const data = await (method === "card" ? startCardPayment : startMobileMoneyPayment)(apiBase, {
+      const data = await (useCard ? startCardPayment : startMobileMoneyPayment)(apiBase, {
         documentType,
         phone,
       });
@@ -208,7 +210,7 @@ export default function MobileMoneyPayment({
       >
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
-            <div className="text-sm font-semibold">{launcherTitle}</div>
+            <div className="text-sm font-semibold">{launcherTitle || (cardAvailable ? "Paiement Mobile Money ou Visa" : "Paiement Mobile Money")}</div>
             <div className={`mt-1 text-sm ${muted}`}>
               {docConfig?.label || "Document premium"} : {amount}
             </div>
@@ -234,7 +236,7 @@ export default function MobileMoneyPayment({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400">Paiement sécurisé</div>
-                <h2 className="mt-1 text-xl font-semibold">Choisissez votre paiement</h2>
+                <h2 className="mt-1 text-xl font-semibold">{cardAvailable ? "Choisissez votre paiement" : "Payer par Mobile Money"}</h2>
                 <p className={`mt-1 text-sm ${muted}`}>
                   {docConfig?.label || "Document premium"} - {amount}
                 </p>
@@ -256,7 +258,7 @@ export default function MobileMoneyPayment({
 
             {payment?.orderNumber ? (
               <div className={`mt-5 rounded-2xl border px-4 py-4 text-sm ${isDark ? "border-white/10 bg-white/5" : "border-slate-200 bg-slate-50"}`}>
-                <div className="font-medium">Paiement {payment.method === "card" ? "Visa" : "Mobile Money"} enregistré</div>
+                <div className="font-medium">{payment.method === "card" ? (cardAvailable ? "Paiement Visa enregistré" : "Paiement enregistré") : "Paiement Mobile Money enregistré"}</div>
                 <div className={`mt-1 ${muted}`}>
                   {payment.consumedAt
                     ? "Ce paiement est deja affecte a un document. Consultez vos documents ou contactez le support si le fichier est indisponible."
@@ -265,10 +267,11 @@ export default function MobileMoneyPayment({
                     : payment.status === "failed"
                       ? "Transaction échouée. Lancez un nouveau paiement."
                       : payment.method === "card"
-                        ? "Ouvrez la page sécurisée FlexPaie pour payer par Visa. Cette page DroitGPT reste ouverte et conserve votre formulaire."
+                        ? cardAvailable ? "Ouvrez la page sécurisée FlexPaie pour payer par Visa. Cette page DroitGPT reste ouverte et conserve votre formulaire."
+                          : "Vérifiez le statut de cette transaction avant d'effectuer un nouveau paiement."
                         : "Validez le push Mobile Money sur votre téléphone, puis vérifiez le statut."}
                 </div>
-                {payment.method === "card" && checkoutUrl && payment.status !== "paid" && !payment.consumedAt ? (
+                {cardAvailable && payment.method === "card" && checkoutUrl && payment.status !== "paid" && !payment.consumedAt ? (
                   <a href={checkoutUrl} target="_blank" rel="noopener noreferrer"
                     className="mt-4 inline-block rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white">
                     Ouvrir le paiement Visa (nouvel onglet)
@@ -297,7 +300,7 @@ export default function MobileMoneyPayment({
               </div>
             ) : (
               <div className="mt-5 space-y-3">
-                <div role="group" aria-label="Moyen de paiement" className="flex gap-2">
+                {cardAvailable ? <div role="group" aria-label="Moyen de paiement" className="flex gap-2">
                   <button type="button" aria-pressed={method === "mobile_money"} disabled={starting}
                     onClick={() => setMethod("mobile_money")}
                     className={`flex-1 rounded-xl border px-3 py-3 text-sm font-semibold ${method === "mobile_money" ? "border-emerald-500 bg-emerald-500/15" : "border-slate-400/30"}`}>
@@ -308,11 +311,8 @@ export default function MobileMoneyPayment({
                       className={`flex-1 rounded-xl border px-3 py-3 text-sm font-semibold disabled:opacity-50 ${method === "card" ? "border-emerald-500 bg-emerald-500/15" : "border-slate-400/30"}`}>
                       Carte Visa
                     </button>
-                </div>
-                {config?.configured && !config?.methods?.card ? (
-                  <p className={`text-xs ${muted}`}>Visa est temporairement indisponible. Vous pouvez utiliser Mobile Money.</p>
-                ) : null}
-                {method === "mobile_money" ? (
+                </div> : null}
+                {!useCard ? (
                 <label className="block text-sm font-medium">
                   Numéro Mobile Money
                   <span className={`mt-1 block text-xs font-normal ${muted}`}>
@@ -338,10 +338,10 @@ export default function MobileMoneyPayment({
                 <button
                   type="button"
                   onClick={startPayment}
-                  disabled={disabled || starting || (method === "mobile_money" && !phone.trim()) || !config?.configured || (method === "card" && !config?.methods?.card)}
+                  disabled={disabled || starting || (!useCard && !phone.trim()) || !config?.configured}
                   className="w-full rounded-xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 hover:bg-emerald-600 disabled:opacity-60"
                 >
-                  {starting ? "Préparation du paiement..." : method === "card" ? "Préparer le paiement Visa" : "Effectuer le paiement par Mobile Money"}
+                  {starting ? "Préparation du paiement..." : useCard ? "Préparer le paiement Visa" : "Effectuer le paiement par Mobile Money"}
                 </button>
               </div>
             )}
