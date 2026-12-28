@@ -1,12 +1,12 @@
 // src/components/Layout.jsx
 import React from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
-import { isDirect } from "../services/docgptDirect.js";
+import { isInstalled } from "../services/docgptDirect.js";
 import Navbar from "./Navbar.jsx";
 
 export default function Layout() {
   return (
-    <div className={`min-h-screen bg-slate-50 text-slate-900 ${isDirect ? "pb-20" : ""}`}>
+    <div className="min-h-screen bg-slate-50 text-slate-900" style={isInstalled ? { paddingBottom: "calc(5rem + env(safe-area-inset-bottom, 0px))" } : undefined}>
       <Navbar />
       <main className="mx-auto w-full max-w-6xl px-4 py-6">
         <Outlet />
@@ -24,7 +24,7 @@ export default function Layout() {
           </Link>
         </div>
       </footer>
-      {isDirect && <nav aria-label="Accès rapides" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-slate-200 bg-white px-2 py-2 shadow-lg">
+      {isInstalled && <nav aria-label="Accès rapides" style={{ paddingBottom: "calc(.5rem + env(safe-area-inset-bottom, 0px))" }} className="fixed inset-x-0 bottom-0 z-30 flex border-t border-slate-200 bg-white px-2 py-2 shadow-lg">
         {[
           ["/", "Accueil", "M3 10l9-7 9 7v11h-6v-7H9v7H3z"],
           ["/grants", "Offres", "M3 7h18v13H3zM9 7V4h6v3M3 12h18M12 11v3"],

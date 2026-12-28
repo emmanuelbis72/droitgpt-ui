@@ -1,7 +1,7 @@
 import ServicePrice from "../components/payments/ServicePrice.jsx";
 import React from "react";
 import { Link } from "react-router-dom";
-import { isDirect } from "../services/docgptDirect.js";
+import { isDirect, isInstalled, isAppleMobile } from "../services/docgptDirect.js";
 
 const services = [
   {
@@ -43,7 +43,7 @@ export default function Home() {
     <div className="min-h-screen bg-[#f7f1e6] text-slate-950">
       <section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
         <div className="bg-[radial-gradient(circle_at_18%_12%,rgba(16,185,129,0.22),transparent_30%),linear-gradient(135deg,#061b18,#0f172a_58%,#431407)] p-6 text-white sm:p-9 lg:p-12">
-          <p className="text-xs font-black uppercase tracking-[0.3em] text-amber-200">{isDirect ? "DOCGPT Direct" : "Plateforme IA professionnelle"}</p>
+          <p className="text-xs font-black uppercase tracking-[0.3em] text-amber-200">{isDirect ? "DOCGPT Direct" : isInstalled ? "DOCGPT" : "Plateforme IA professionnelle"}</p>
           <h1 className="mt-4 max-w-4xl text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">
             Business plans, mémoires, projets ONG et annuaires stratégiques.
           </h1>
@@ -60,9 +60,13 @@ export default function Home() {
             <Link to="/documents" className="rounded-full border border-white/25 px-5 py-3 text-sm font-black text-white hover:bg-white/10">
               Mes documents
             </Link>
-            {!isDirect && <Link to="/android" className="inline-flex items-center gap-2 rounded-full bg-emerald-300 px-5 py-3 text-sm font-black text-emerald-950 hover:bg-emerald-200">
+            {!isInstalled && !isAppleMobile && <Link to="/android" className="inline-flex items-center gap-2 rounded-full bg-emerald-300 px-5 py-3 text-sm font-black text-emerald-950 hover:bg-emerald-200">
               <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg>
-              Télécharger l’application Android
+              Télécharger pour Android
+            </Link>}
+            {!isInstalled && <Link to="/iphone" className="inline-flex items-center gap-2 rounded-full bg-emerald-300 px-5 py-3 text-sm font-black text-emerald-950 hover:bg-emerald-200">
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 5h4m-3 14h2"/></svg>
+              Installer sur iPhone
             </Link>}
           </div>
         </div>

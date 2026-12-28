@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "DOCGPT",
+  "short_name": "DOCGPT",
+  "description": "Préparer et retrouver ses dossiers professionnels avec DroitGPT.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f172a",
+  "icons": [
+    { "src": "/docgpt-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

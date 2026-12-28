@@ -1,4 +1,8 @@
 export const isDirect = /\bDOCGPT-Direct\b/.test(navigator.userAgent);
+export const isInstalled = isDirect || navigator.standalone === true ||
+  window.matchMedia?.("(display-mode: standalone)")?.matches === true;
+export const isAppleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 let channel;
 let queue = Promise.resolve();
 

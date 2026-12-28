@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { isDirect } from "../../services/docgptDirect.js";
+import { isInstalled } from "../../services/docgptDirect.js";
 import {
   clearStoredPayment,
   fetchPaymentConfig,
@@ -137,13 +137,17 @@ export default function MobileMoneyPayment({
     }
 
     const resume = () => {
-      if (!cancelled && navigator.onLine) void checkStatus(payment.orderNumber, { silent: true });
+      if (!cancelled && !document.hidden && navigator.onLine) void checkStatus(payment.orderNumber, { silent: true });
     };
+    document.addEventListener("visibilitychange", resume);
+    window.addEventListener("pageshow", resume);
     window.addEventListener("docgpt:resume", resume);
     window.addEventListener("online", resume);
     void poll();
     return () => {
       cancelled = true;
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("pageshow", resume);
       window.removeEventListener("docgpt:resume", resume);
       window.removeEventListener("online", resume);
     };
@@ -285,14 +289,14 @@ export default function MobileMoneyPayment({
                     : payment.status === "failed"
                       ? "Transaction échouée. Lancez un nouveau paiement."
                       : payment.method === "card"
-                        ? cardAvailable ? (isDirect ? "Payez dans votre navigateur, puis revenez dans DOCGPT. L’application vérifiera le paiement." : "Ouvrez la page sécurisée FlexPaie pour payer par Visa. Cette page DroitGPT reste ouverte et conserve votre formulaire.")
+                        ? cardAvailable ? (isInstalled ? "Payez dans votre navigateur, puis revenez dans DOCGPT. L’application vérifiera le paiement." : "Ouvrez la page sécurisée FlexPaie pour payer par Visa. Cette page DroitGPT reste ouverte et conserve votre formulaire.")
                           : "Vérifiez le statut de cette transaction avant d'effectuer un nouveau paiement."
                         : "Validez le push Mobile Money sur votre téléphone, puis vérifiez le statut."}
                 </div>
                 {cardAvailable && payment.method === "card" && checkoutUrl && payment.status !== "paid" && !payment.consumedAt ? (
                   <a href={checkoutUrl} target="_blank" rel="noopener noreferrer"
                     className="mt-4 inline-block rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white">
-                    {isDirect ? "Ouvrir FlexPaie dans le navigateur" : "Ouvrir le paiement Visa (nouvel onglet)"}
+                    {isInstalled ? "Ouvrir FlexPaie dans le navigateur" : "Ouvrir le paiement Visa (nouvel onglet)"}
                   </a>
                 ) : null}
                 <div className="mt-4 flex flex-wrap gap-2">

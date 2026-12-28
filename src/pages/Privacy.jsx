@@ -25,7 +25,7 @@ const sections = [
   {
     title: "Stockage et sécurité",
     items: [
-      "DOCGPT Direct conserve sur votre appareil votre session, des références de paiement et un historique local des dossiers pouvant inclure les informations saisies.",
+      "Le site DroitGPT, son app web sur iPhone et DOCGPT Direct conservent sur votre appareil votre session, des références de paiement et un historique local des dossiers pouvant inclure les informations saisies.",
       "Si vous les autorisez, des notifications locales signalent la fin du traitement pendant le suivi dans l’application. Elles ne contiennent pas le titre du dossier.",
       "Les données sont gérées par la plateforme web et le backend de DOCGPT/DroitGPT.",
       "Les échanges avec la plateforme se font via HTTPS lorsque l'utilisateur accède à www.droitgpt.com.",
