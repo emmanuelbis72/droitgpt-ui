@@ -5,12 +5,12 @@ import { isDirect, isInstalled, isAppleMobile } from "../services/docgptDirect.j
 
 const services = [
   {
-    to: "/annuaire",
-    eyebrow: "Nouveau",
-    title: "Annuaire stratégique business",
-    text: "Retrouvez les entreprises FEC, contacts miniers, investisseurs et partenaires utiles pour prospecter en RDC.",
-    meta: "FEC, mines, fonds, investisseurs, contacts",
-    tone: "border-amber-300 bg-amber-50",
+    to: "/excel-apps",
+    eyebrow: <ServicePrice type="excel_app" />,
+    title: "Application Excel métier",
+    text: "Décrivez votre activité. Vérifiez les registres, les calculs et le tableau de bord avant de payer.",
+    meta: "Aperçu gratuit · Fichier Excel modifiable",
+    tone: "border-teal-300 bg-teal-50",
   },
   {
     to: "/bp",

@@ -12,6 +12,7 @@ export default function Navbar() {
       { to: "/chat", label: "Chatbot" },
 
       { to: "/bp", label: "Business Plan" },
+      { to: "/excel-apps", label: "Excel" },
       { to: "/grants", label: "Opportunités" },
       { to: "/annuaire", label: "Annuaire" },
       { to: "/ong", label: "Projets ONG" }, // ✅ NEW
@@ -28,7 +29,7 @@ export default function Navbar() {
 
   const linkClass = ({ isActive }) =>
     [
-      "rounded-lg px-3 py-2 text-sm font-medium transition",
+      "rounded-lg px-2 py-2 text-sm font-medium transition",
       isActive ? "bg-slate-900 text-white" : "text-slate-700 hover:bg-slate-200",
     ].join(" ");
 
@@ -43,7 +44,7 @@ export default function Navbar() {
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav className="hidden items-center gap-1 xl:flex">
           {items.map((it) => (
             <NavLink key={it.to} to={it.to} className={linkClass}>
               {it.label}
@@ -51,7 +52,7 @@ export default function Navbar() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 xl:flex">
           <NavLink to="/login" className={linkClass}>
             Connexion
           </NavLink>
@@ -63,7 +64,7 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="inline-flex items-center justify-center rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 md:hidden"
+          className="inline-flex items-center justify-center rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 xl:hidden"
           aria-label="Ouvrir le menu"
         >
           {open ? "Fermer" : "Menu"}
@@ -71,7 +72,7 @@ export default function Navbar() {
       </div>
 
       {open && (
-        <div className="border-t border-slate-200 bg-white md:hidden">
+        <div className="max-h-[75vh] overflow-auto border-t border-slate-200 bg-white xl:hidden">
           <div className="mx-auto w-full max-w-6xl px-4 py-3">
             <div className="flex flex-col gap-2">
               {items.map((it) => (
