@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { isDirect } from "../../services/docgptDirect.js";
 import {
   clearStoredPayment,
   fetchPaymentConfig,
@@ -55,6 +56,7 @@ export default function MobileMoneyPayment({
   const [loadingConfig, setLoadingConfig] = useState(true);
   const [starting, setStarting] = useState(false);
   const [checking, setChecking] = useState(false);
+  const activeCheck = useRef(null);
   const [error, setError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -134,20 +136,28 @@ export default function MobileMoneyPayment({
       }
     }
 
+    const resume = () => {
+      if (!cancelled && navigator.onLine) void checkStatus(payment.orderNumber, { silent: true });
+    };
+    window.addEventListener("docgpt:resume", resume);
+    window.addEventListener("online", resume);
     void poll();
     return () => {
       cancelled = true;
+      window.removeEventListener("docgpt:resume", resume);
+      window.removeEventListener("online", resume);
     };
   }, [requiresPayment, payment?.orderNumber, payment?.status]);
 
   async function checkStatus(orderNumber = payment?.orderNumber, options = {}) {
-    if (!orderNumber) return null;
+    if (!orderNumber || activeCheck.current === orderNumber) return null;
+    activeCheck.current = orderNumber;
     if (!options.silent) setError("");
     setChecking(true);
     try {
       const data = await fetchPaymentStatus(apiBase, orderNumber);
       const next = data?.payment || null;
-      if (next?.orderNumber) {
+      if (next?.orderNumber === orderNumber && activeCheck.current === orderNumber) {
         setPayment(next);
         saveStoredPayment(documentType, next);
         if (next.status === "paid") setModalOpen(false);
@@ -157,7 +167,10 @@ export default function MobileMoneyPayment({
       if (!options.silent) setError(String(err?.message || err));
       return null;
     } finally {
-      setChecking(false);
+      if (activeCheck.current === orderNumber) {
+        activeCheck.current = null;
+        setChecking(false);
+      }
     }
   }
 
@@ -182,6 +195,9 @@ export default function MobileMoneyPayment({
   }
 
   function resetPayment() {
+    if (payment?.orderNumber && !payment.consumedAt && payment.status !== "failed" &&
+        !window.confirm("Cette commande peut encore être débitée ou avoir déjà été payée. Vérifiez son statut avant de repayer. Retirer quand même la commande du formulaire ?")) return;
+    activeCheck.current = null;
     clearStoredPayment(documentType);
     setPayment(null);
     onPaymentReady?.("");
@@ -267,14 +283,14 @@ export default function MobileMoneyPayment({
                     : payment.status === "failed"
                       ? "Transaction échouée. Lancez un nouveau paiement."
                       : payment.method === "card"
-                        ? cardAvailable ? "Ouvrez la page sécurisée FlexPaie pour payer par Visa. Cette page DroitGPT reste ouverte et conserve votre formulaire."
+                        ? cardAvailable ? (isDirect ? "Payez dans votre navigateur, puis revenez dans DOCGPT. L’application vérifiera le paiement." : "Ouvrez la page sécurisée FlexPaie pour payer par Visa. Cette page DroitGPT reste ouverte et conserve votre formulaire.")
                           : "Vérifiez le statut de cette transaction avant d'effectuer un nouveau paiement."
                         : "Validez le push Mobile Money sur votre téléphone, puis vérifiez le statut."}
                 </div>
                 {cardAvailable && payment.method === "card" && checkoutUrl && payment.status !== "paid" && !payment.consumedAt ? (
                   <a href={checkoutUrl} target="_blank" rel="noopener noreferrer"
                     className="mt-4 inline-block rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white">
-                    Ouvrir le paiement Visa (nouvel onglet)
+                    {isDirect ? "Ouvrir FlexPaie dans le navigateur" : "Ouvrir le paiement Visa (nouvel onglet)"}
                   </a>
                 ) : null}
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -289,7 +305,7 @@ export default function MobileMoneyPayment({
                   <button
                     type="button"
                     onClick={resetPayment}
-                    disabled={disabled}
+                    disabled={disabled || checking}
                     className={`rounded-xl border px-3 py-2 text-xs font-semibold disabled:opacity-60 ${
                       isDark ? "border-white/10 text-slate-300" : "border-slate-200 text-slate-600"
                     }`}

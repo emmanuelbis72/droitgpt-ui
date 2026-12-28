@@ -449,16 +449,15 @@ export default function BusinessPlanPremiumPage() {
     for (let index = 0; index < selectedFormats.length; index += 1) {
       const item = selectedFormats[index];
       const fileName = `${baseName}.${item.ext}`;
-      const response = await fetch(withResultFormat(resultUrl, item.format), { signal });
+      const response = await fetch(withResultFormat(resultUrl, item.format), { signal, headers: generationHeaders() });
 
       if (!response.ok) {
-        let details = "";
+        const raw = await response.text();
+        let details = raw;
         try {
-          const json = await response.json();
-          details = json?.details || json?.error || JSON.stringify(json);
-        } catch {
-          details = await response.text();
-        }
+          const json = JSON.parse(raw);
+          details = json?.details || json?.error || raw;
+        } catch { /* Plain text response. */ }
         throw new Error(details || `HTTP ${response.status}`);
       }
 
@@ -578,7 +577,7 @@ export default function BusinessPlanPremiumPage() {
 
       // 2) Poll status (léger, 4s)
       while (true) {
-        const stRes = await fetch(statusUrl, { signal: controller.signal });
+        const stRes = await fetch(statusUrl, { signal: controller.signal, headers: generationHeaders() });
         if (!stRes.ok) {
           const t = await stRes.text();
           throw new Error(t || `HTTP ${stRes.status}`);
@@ -724,7 +723,7 @@ export default function BusinessPlanPremiumPage() {
 
       setStatusText("Correction en cours... (mode job)");
       while (true) {
-        const stRes = await fetch(statusUrl, { signal: controller.signal });
+        const stRes = await fetch(statusUrl, { signal: controller.signal, headers: generationHeaders() });
         if (!stRes.ok) {
           const t = await stRes.text();
           throw new Error(t || `HTTP ${stRes.status}`);

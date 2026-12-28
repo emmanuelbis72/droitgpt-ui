@@ -1,4 +1,5 @@
 import { generationHeaders } from "../utils/generationClient.js";
+import { signalAndroid } from "./docgptDirect.js";
 
 const STORAGE_KEY = "droitgpt_generated_documents_v1";
 const DEFAULT_API_BASE = "https://businessplan-v9yy.onrender.com";
@@ -178,6 +179,7 @@ export function upsertGeneratedDocument(input = {}) {
   void saveRemote(record).catch((error) => {
     console.warn("[DOCUMENTS] remote save failed:", String(error?.message || error));
   });
+  if (!existing && ["queued", "running"].includes(record.status)) signalAndroid("tracking");
 
   return record;
 }
@@ -186,6 +188,7 @@ export function updateGeneratedDocument(jobIdOrId, patch = {}) {
   const rows = readAll();
   const idx = rows.findIndex((row) => row.id === jobIdOrId || row.jobId === jobIdOrId);
   if (idx < 0) return null;
+  if (patch.status === "done" && ["queued", "running"].includes(rows[idx].status)) signalAndroid("ready");
   rows[idx] = { ...rows[idx], ...patch, updatedAt: nowIso() };
   writeAll(rows);
 

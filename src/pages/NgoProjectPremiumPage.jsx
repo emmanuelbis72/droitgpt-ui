@@ -277,7 +277,7 @@ export default function NgoProjectPremiumPage() {
       while (true) {
         let stRes;
         try {
-          stRes = await fetch(statusUrl, { signal: controller.signal });
+          stRes = await fetch(statusUrl, { signal: controller.signal, headers: generationHeaders() });
         } catch (netErr) {
           throw new Error(`NETWORK_ERROR: ${String(netErr?.message || netErr)}`);
         }
@@ -306,7 +306,7 @@ export default function NgoProjectPremiumPage() {
       setStatusText("Téléchargement PDF…");
       let pdfRes;
       try {
-        pdfRes = await fetch(resultUrl, { signal: controller.signal });
+        pdfRes = await fetch(resultUrl, { signal: controller.signal, headers: generationHeaders() });
       } catch (netErr) {
         throw new Error(`NETWORK_ERROR: ${String(netErr?.message || netErr)}`);
       }

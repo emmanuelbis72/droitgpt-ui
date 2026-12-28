@@ -7,7 +7,7 @@ const sections = [
     items: [
       "Informations de compte, notamment l'adresse email.",
       "Données saisies pour générer un document : business plan, mémoire universitaire, projet ONG/fondation ou autre dossier.",
-      "Références, montant, devise et statut des paiements nécessaires à leur validation. Les informations sensibles de paiement sont saisies directement auprès du prestataire.",
+      "Références, montant, devise et statut des paiements. Pour Mobile Money, DroitGPT transmet le numéro saisi à FlexPaie. Le code secret se saisit uniquement auprès de votre opérateur. Pour Visa, les données de la carte sont saisies sur la page du prestataire.",
       "Fichiers que l'utilisateur choisit volontairement d'envoyer.",
       "Documents générés, statut de génération et historique associé au compte utilisateur.",
     ],
@@ -25,7 +25,8 @@ const sections = [
   {
     title: "Stockage et sécurité",
     items: [
-      "L'application Android DOCGPT ne stocke pas localement les données sensibles de façon autonome.",
+      "DOCGPT Direct conserve sur votre appareil votre session, des références de paiement et un historique local des dossiers pouvant inclure les informations saisies.",
+      "Si vous les autorisez, des notifications locales signalent la fin du traitement pendant le suivi dans l’application. Elles ne contiennent pas le titre du dossier.",
       "Les données sont gérées par la plateforme web et le backend de DOCGPT/DroitGPT.",
       "Les échanges avec la plateforme se font via HTTPS lorsque l'utilisateur accède à www.droitgpt.com.",
       "Les documents téléchargés peuvent être enregistrés sur l'appareil de l'utilisateur s'il lance volontairement un téléchargement.",
