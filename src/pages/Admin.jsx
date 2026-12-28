@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
+import UsageDashboard from "../components/UsageDashboard.jsx";
 
 export default function Admin() {
   const { accessToken, AUTH_BASE_URL, logout } = useAuth();
@@ -73,7 +74,7 @@ export default function Admin() {
               ADMIN • DROITGPT
             </div>
             <h1 className="text-xl font-bold mt-1">Tableau de bord</h1>
-            <p className="text-xs text-slate-300 mt-1">Gestion des comptes utilisateurs.</p>
+            <p className="text-xs text-slate-300 mt-1">Générations, coûts et comptes utilisateurs.</p>
           </div>
 
           <div className="flex items-center gap-2">
@@ -94,6 +95,7 @@ export default function Admin() {
           </div>
         </div>
 
+        <UsageDashboard token={accessToken}/>
         <div className="px-6 py-5 border-b border-white/10 bg-slate-950/40">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-4">

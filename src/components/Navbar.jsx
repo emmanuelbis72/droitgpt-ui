@@ -1,10 +1,12 @@
 // src/components/Navbar.jsx
 import React, { useMemo, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext.jsx";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const location = useLocation();
+  const {user}=useAuth();
 
   const items = useMemo(
     () => [
@@ -18,8 +20,9 @@ export default function Navbar() {
       { to: "/ong", label: "Projets ONG" }, // ✅ NEW
       { to: "/memoire", label: "Mémoire" },
       { to: "/documents", label: "Mes documents" },
+      ...(user?.role==="admin"?[{to:"/admin",label:"Admin"}]:[]),
     ],
-    []
+    [user?.role]
   );
 
   // Close drawer on navigation

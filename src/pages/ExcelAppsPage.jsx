@@ -33,7 +33,15 @@ const fieldStyle =
   "mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-base font-normal text-slate-900 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100";
 const primary =
   "inline-flex min-h-12 items-center justify-center rounded-xl bg-emerald-800 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-900 disabled:opacity-50";
-const blank = { prompt: "", lang: "fr", appName: "", currency: "USD" };
+const blank = {
+  prompt: "",
+  lang: "fr",
+  appName: "",
+  currency: "USD",
+  rows: 500,
+  protect: true,
+  year: new Date().getFullYear(),
+};
 const warning =
   "Consultez Mes documents avant de réessayer. Si vous avez été débité, ne payez pas une deuxième fois.";
 
@@ -133,8 +141,13 @@ function Design({ preview }) {
           </details>
         ))}
         <p className="p-5 text-xs leading-5 text-slate-600">
-          Bleu : saisie · Vert : calcul automatique · ▾ : liste déroulante. 500 lignes par registre. Les données
-          sont à saisir par vos soins. Guide et listes inclus.
+          Bleu : saisie · Vert : calcul automatique · ▾ : liste déroulante. {d.app.rows || 500} lignes par
+          registre. Fiche imprimable et contrôles inclus.{" "}
+          {d.tables.some((t) => t.fields.some((f) => f.type === "date" && !f.op))
+            ? "Suivi mensuel par année. "
+            : ""}
+          {d.app.protect !== false ? "Formules protégées sans mot de passe. " : "Formules modifiables. "} Les
+          données sont à saisir par vos soins. Guide et listes inclus.
         </p>
       </div>
     </section>
@@ -446,6 +459,50 @@ export default function ExcelAppsPage() {
                     <option key={v}>{v}</option>
                   ))}
                 </select>
+              </label>
+            </div>
+            <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 text-sm">
+              <h2 className="font-bold text-emerald-950">Utilisation au quotidien</h2>
+              <p className="mt-1 text-slate-700">
+                Fiche imprimable, détection des erreurs et guide métier. Le suivi mensuel utilise la première date
+                saisie de chaque registre daté.
+              </p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <label>
+                  Lignes par registre
+                  <select
+                    className={fieldStyle}
+                    value={form.rows ?? 500}
+                    onChange={(e) => edit({ rows: Number(e.target.value) })}
+                  >
+                    {[250, 500, 1000].map((n) => (
+                      <option key={n} value={n}>
+                        {n}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Année de suivi
+                  <input
+                    className={fieldStyle}
+                    type="number"
+                    min="1901"
+                    max="9998"
+                    required
+                    value={form.year ?? blank.year}
+                    onChange={(e) => edit({ year: e.target.value ? Number(e.target.value) : "" })}
+                  />
+                </label>
+              </div>
+              <label className="mt-4 flex gap-2">
+                <input
+                  type="checkbox"
+                  className="accent-emerald-800"
+                  checked={form.protect !== false}
+                  onChange={(e) => edit({ protect: e.target.checked })}
+                />
+                Protéger les formules des modifications accidentelles (sans mot de passe)
               </label>
             </div>
             <button
