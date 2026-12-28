@@ -1,3 +1,4 @@
+import ServicePrice from "../components/payments/ServicePrice.jsx";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { generationHeaders } from "../utils/generationClient.js";
 import BusinessPlanPackOffer from "../components/businessPlanPack/BusinessPlanPackOffer.jsx";
@@ -1406,7 +1407,7 @@ strategicPartnerships:
               <div className="mt-6 flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
                 <div className="space-y-1 text-xs text-slate-400">
                   <div>
-                    Prix : <b className="text-emerald-300">3 USD</b>.
+                    Prix : <b className="text-emerald-300"><ServicePrice type="businessplan" apiBase={API_BASE} /></b>.
                   </div>
                   <div>
                     Génération moyenne : environ <b className="text-slate-200">15 minutes</b> pour obtenir un document professionnel et bancable.
@@ -1609,7 +1610,7 @@ strategicPartnerships:
               <div className="mt-6 flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
                 <div className="space-y-1 text-xs text-slate-400">
                   <div>
-                    Prix : <b className="text-emerald-300">3 USD</b>.
+                    Prix : <b className="text-emerald-300"><ServicePrice type="businessplan" apiBase={API_BASE} /></b>.
                   </div>
                   <div>
                     Correction moyenne : environ <b className="text-slate-200">15 minutes</b> pour obtenir un document professionnel et bancable.

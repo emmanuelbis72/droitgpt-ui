@@ -1,3 +1,4 @@
+import ServicePrice from "../components/payments/ServicePrice.jsx";
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { isDirect } from "../services/docgptDirect.js";
@@ -57,7 +58,7 @@ export default function AndroidPage() {
       </section>
       <section className="mt-7 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm leading-6 text-emerald-950">
         <h2 className="font-black">Payer par Mobile Money ou Visa</h2>
-        <p className="mt-1">La génération d’un business plan, mémoire ou projet ONG coûte 3 USD par document, hors frais éventuels de l’opérateur. Pour Mobile Money, saisissez les 9 chiffres après 243 et validez sur votre téléphone. Revenez dans DOCGPT pour vérifier le statut avant tout nouveau paiement.</p>
+        <p className="mt-1">Par génération : business plan <ServicePrice type="businessplan" />, mémoire <ServicePrice type="memoire" />, projet ONG <ServicePrice type="ngo_project" />, hors frais éventuels de l’opérateur. Pour Mobile Money, saisissez les 9 chiffres après 243 et validez sur votre téléphone. Revenez dans DOCGPT pour vérifier le statut avant tout nouveau paiement.</p>
       </section>
       <details className="my-6 rounded-2xl border border-slate-200 bg-white p-5 text-sm">
         <summary className="cursor-pointer font-bold">Vérifier le fichier et sa provenance</summary>

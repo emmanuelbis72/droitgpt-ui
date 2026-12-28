@@ -1,3 +1,4 @@
+import ServicePrice from "../components/payments/ServicePrice.jsx";
 // src/pages/NgoProjectPremiumPage.jsx
 import React, { useMemo, useRef, useState } from "react";
 import { generationHeaders } from "../utils/generationClient.js";
@@ -629,7 +630,7 @@ export default function NgoProjectPremiumPage() {
         <div className="mt-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs leading-5 text-slate-600">
             <div>
-              Prix : <b className="text-slate-900">3 USD</b>.
+              Prix : <b className="text-slate-900"><ServicePrice type="ngo_project" apiBase={API_BASE} /></b>.
             </div>
             <div>
               Génération moyenne : environ <b className="text-slate-900">15 minutes</b> pour obtenir un projet ONG professionnel au format bailleur.

@@ -1,3 +1,4 @@
+import ServicePrice from "../components/payments/ServicePrice.jsx";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { generationHeaders } from "../utils/generationClient.js";
 import ExistingPaymentRecovery from "../components/payments/ExistingPaymentRecovery.jsx";
@@ -642,7 +643,7 @@ try {
           <div className="flex flex-col gap-3">
             <div className="rounded-2xl border border-white/10 bg-slate-950/40 p-4 text-xs leading-5 text-slate-300">
               <div>
-                Prix : <b className="text-emerald-300">3 USD</b>.
+                Prix : <b className="text-emerald-300"><ServicePrice type="memoire" apiBase={API_BASE} /></b>.
               </div>
               <div>
                 Génération moyenne : environ <b className="text-slate-100">15 minutes</b> pour obtenir un mémoire professionnel et structuré.

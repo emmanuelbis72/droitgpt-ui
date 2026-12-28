@@ -182,6 +182,8 @@ export default function MobileMoneyPayment({
       const data = await (useCard ? startCardPayment : startMobileMoneyPayment)(apiBase, {
         documentType,
         phone,
+        expectedAmount: docConfig?.amount,
+        expectedCurrency: docConfig?.currency,
       });
       const next = data?.payment;
       if (!next?.orderNumber) throw new Error("Numéro de commande manquant dans la réponse FlexPay.");
@@ -214,7 +216,7 @@ export default function MobileMoneyPayment({
   if (!requiresPayment) return null;
 
   const statusBadge = payment?.consumedAt ? "Paiement deja utilise" : payment?.status ? STATUS_LABELS[payment.status] || payment.status : "Paiement à effectuer";
-  const amount = formatMoney(docConfig?.amount, docConfig?.currency || config?.currency);
+  const amount = formatMoney(payment?.amount ?? docConfig?.amount, payment?.currency || docConfig?.currency || config?.currency);
   const checkoutUrl = safeCheckoutUrl(payment?.checkoutUrl);
 
   return (
@@ -354,7 +356,7 @@ export default function MobileMoneyPayment({
                 <button
                   type="button"
                   onClick={startPayment}
-                  disabled={disabled || starting || (!useCard && !phone.trim()) || !config?.configured}
+                  disabled={disabled || starting || (!useCard && !phone.trim()) || !config?.configured || !docConfig?.configured}
                   className="w-full rounded-xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 hover:bg-emerald-600 disabled:opacity-60"
                 >
                   {starting ? "Préparation du paiement..." : useCard ? "Préparer le paiement Visa" : "Effectuer le paiement par Mobile Money"}

@@ -1,3 +1,4 @@
+import ServicePrice from "../components/payments/ServicePrice.jsx";
 import React from "react";
 import { Link } from "react-router-dom";
 import { isDirect } from "../services/docgptDirect.js";
@@ -13,7 +14,7 @@ const services = [
   },
   {
     to: "/bp",
-    eyebrow: "3 USD",
+    eyebrow: <ServicePrice type="businessplan" />,
     title: "Business plan bancable",
     text: "Dossier structure pour banque, investisseur ou incubateur, avec hypotheses a valider et export PDF/DOCX selon le choix.",
     meta: "En moyenne 15 minutes pour un document professionnel",
@@ -21,7 +22,7 @@ const services = [
   },
   {
     to: "/ong",
-    eyebrow: "3 USD",
+    eyebrow: <ServicePrice type="ngo_project" />,
     title: "Projet ONG / Fondation",
     text: "Narratif bailleur, logique d'intervention, resultats, budget, risques et suivi-evaluation.",
     meta: "Francais ou anglais",
@@ -29,7 +30,7 @@ const services = [
   },
   {
     to: "/memoire",
-    eyebrow: "3 USD",
+    eyebrow: <ServicePrice type="memoire" />,
     title: "Memoire universitaire",
     text: "Plan, chapitres, methodologie et redaction academique avec controles de coherence du plan.",
     meta: "Licence, option droit congolais disponible",

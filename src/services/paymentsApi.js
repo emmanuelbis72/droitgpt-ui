@@ -23,9 +23,15 @@ async function readJsonResponse(response) {
   return json || {};
 }
 
-export async function fetchPaymentConfig(apiBase) {
-  const response = await fetch(`${normalizeBase(apiBase)}/payments/config`);
-  return readJsonResponse(response);
+// Share simultaneous reads across service cards, never cache a completed quote.
+const pendingCatalogues = new Map();
+export function fetchPaymentConfig(apiBase) {
+  const base = normalizeBase(apiBase);
+  if (!pendingCatalogues.has(base)) {
+    pendingCatalogues.set(base, fetch(`${base}/payments/config`, { cache: "no-store" })
+      .then(readJsonResponse).finally(() => pendingCatalogues.delete(base)));
+  }
+  return pendingCatalogues.get(base);
 }
 
 export async function startMobileMoneyPayment(apiBase, payload) {
@@ -41,7 +47,7 @@ export async function startCardPayment(apiBase, payload) {
   const response = await fetch(`${normalizeBase(apiBase)}/payments/card`, {
     method: "POST",
     headers: generationHeaders({ "Content-Type": "application/json" }),
-    body: JSON.stringify({ documentType: payload.documentType }),
+    body: JSON.stringify({ documentType: payload.documentType, expectedAmount: payload.expectedAmount, expectedCurrency: payload.expectedCurrency }),
   });
   return readJsonResponse(response);
 }
