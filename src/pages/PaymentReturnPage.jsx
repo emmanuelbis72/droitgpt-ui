@@ -34,6 +34,10 @@ export default function PaymentReturnPage() {
         if (!verified || verified.reference !== reference) throw new Error("Transaction introuvable.");
         setPayment(verified);
         saveStoredPayment(verified.documentType, verified);
+        if (verified.verificationRequired) {
+          setError("La confirmation ne correspond pas à la commande. Ne repayez pas. Vérifiez le statut ou contactez le support DroitGPT avec la référence affichée.");
+          return;
+        }
         setError("");
         if (["pending", "unknown"].includes(verified.status)) timer = setTimeout(check, 5000);
       } catch (err) {

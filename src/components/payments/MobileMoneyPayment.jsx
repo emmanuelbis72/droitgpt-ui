@@ -5,6 +5,7 @@ import {
   fetchPaymentConfig,
   fetchPaymentStatus,
   getStoredPayment,
+  recoverPaymentByPhone,
   saveStoredPayment,
   startMobileMoneyPayment,
   startCardPayment,
@@ -104,7 +105,7 @@ export default function MobileMoneyPayment({
 
   useEffect(() => {
     const stored = getStoredPayment(documentType);
-    if (stored?.orderNumber) setPayment({ ...stored, status: "unknown" });
+    if (stored?.orderNumber) setPayment({ ...stored, status: "unknown", verificationRequired: false });
     else setPayment(null);
   }, [documentType]);
 
@@ -125,14 +126,16 @@ export default function MobileMoneyPayment({
   }, [readyOrderNumber]);
 
   useEffect(() => {
-    if (!requiresPayment || !payment?.orderNumber || payment.status === "paid" || payment.status === "failed") return;
+    if (!requiresPayment || !payment?.orderNumber || payment.verificationRequired ||
+        !["pending", "unknown"].includes(payment.status)) return;
     let cancelled = false;
 
     async function poll() {
       while (!cancelled) {
         await wait(4000);
         if (cancelled) return;
-        await checkStatus(payment.orderNumber, { silent: true });
+        const next = await checkStatus(payment.orderNumber, { silent: true });
+        if (next?.verificationRequired) return;
       }
     }
 
@@ -151,7 +154,7 @@ export default function MobileMoneyPayment({
       window.removeEventListener("docgpt:resume", resume);
       window.removeEventListener("online", resume);
     };
-  }, [requiresPayment, payment?.orderNumber, payment?.status]);
+  }, [requiresPayment, payment?.orderNumber, payment?.status, payment?.verificationRequired]);
 
   async function checkStatus(orderNumber = payment?.orderNumber, options = {}) {
     if (!orderNumber || activeCheck.current === orderNumber) return null;
@@ -164,7 +167,10 @@ export default function MobileMoneyPayment({
       if (next?.orderNumber === orderNumber && activeCheck.current === orderNumber) {
         setPayment(next);
         saveStoredPayment(documentType, next);
-        if (next.status === "paid") setModalOpen(false);
+        if (next.status === "paid") {
+          setError("");
+          setModalOpen(false);
+        }
       }
       return next;
     } catch (err) {
@@ -178,8 +184,27 @@ export default function MobileMoneyPayment({
     }
   }
 
+  async function recoverPayment() {
+    if (checking || starting || !phone.trim()) return;
+    setChecking(true);
+    setError("");
+    try {
+      const { payment: found } = await recoverPaymentByPhone(apiBase, { documentType, phone });
+      if (!found?.orderNumber || found.consumedAt || found.status !== "paid" || found.verificationRequired) {
+        throw new Error("Paiement non confirmé. Contactez le support avant de repayer.");
+      }
+      saveStoredPayment(documentType, found);
+      setPayment(found);
+      setModalOpen(false);
+    } catch (err) {
+      setError(String(err?.message || err));
+    } finally {
+      setChecking(false);
+    }
+  }
+
   async function startPayment() {
-    if (starting) return;
+    if (starting || checking) return;
     setError("");
     setStarting(true);
     try {
@@ -219,7 +244,8 @@ export default function MobileMoneyPayment({
 
   if (!requiresPayment) return null;
 
-  const statusBadge = payment?.consumedAt ? "Paiement deja utilise" : payment?.status ? STATUS_LABELS[payment.status] || payment.status : "Paiement à effectuer";
+  const review = payment?.verificationRequired;
+  const statusBadge = payment?.consumedAt ? "Paiement déjà utilisé" : review ? "Vérification requise" : payment?.status ? STATUS_LABELS[payment.status] || payment.status : "Paiement à effectuer";
   const amount = formatMoney(payment?.amount ?? docConfig?.amount, payment?.currency || docConfig?.currency || config?.currency);
   const checkoutUrl = safeCheckoutUrl(payment?.checkoutUrl);
 
@@ -258,7 +284,7 @@ export default function MobileMoneyPayment({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400">Paiement sécurisé</div>
-                <h2 className="mt-1 text-xl font-semibold">{cardAvailable ? "Choisissez votre paiement" : "Payer par Mobile Money"}</h2>
+                <h2 className="mt-1 text-xl font-semibold">{payment?.orderNumber ? statusBadge : cardAvailable ? "Choisissez votre paiement" : "Payer par Mobile Money"}</h2>
                 <p className={`mt-1 text-sm ${muted}`}>
                   {docConfig?.label || "Document premium"} - {amount}
                 </p>
@@ -284,16 +310,19 @@ export default function MobileMoneyPayment({
                 <div className={`mt-1 ${muted}`}>
                   {payment.consumedAt
                     ? "Ce paiement est deja affecte a un document. Consultez vos documents ou contactez le support si le fichier est indisponible."
+                    : review
+                    ? "La confirmation FlexPaie ne correspond pas à cette commande. Ne payez pas à nouveau. Vérifiez le statut ou contactez le support DroitGPT avec la référence ci-dessous."
                     : payment.status === "paid"
                     ? paidMessage
                     : payment.status === "failed"
-                      ? "Transaction échouée. Lancez un nouveau paiement."
+                      ? "Transaction non aboutie. Si vous avez été débité, vérifiez le statut ou contactez le support sans repayer."
                       : payment.method === "card"
                         ? cardAvailable ? (isInstalled ? "Payez dans votre navigateur, puis revenez dans DOCGPT. L’application vérifiera le paiement." : "Ouvrez la page sécurisée FlexPaie pour payer par Visa. Cette page DroitGPT reste ouverte et conserve votre formulaire.")
                           : "Vérifiez le statut de cette transaction avant d'effectuer un nouveau paiement."
                         : "Validez le push Mobile Money sur votre téléphone, puis vérifiez le statut."}
                 </div>
-                {cardAvailable && payment.method === "card" && checkoutUrl && payment.status !== "paid" && !payment.consumedAt ? (
+                {review && <div role="alert" className="mt-3 break-all font-semibold">Référence : {payment.reference || payment.orderNumber}</div>}
+                {!review && cardAvailable && payment.method === "card" && checkoutUrl && payment.status !== "paid" && !payment.consumedAt ? (
                   <a href={checkoutUrl} target="_blank" rel="noopener noreferrer"
                     className="mt-4 inline-block rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white">
                     {isInstalled ? "Ouvrir FlexPaie dans le navigateur" : "Ouvrir le paiement Visa (nouvel onglet)"}
@@ -311,7 +340,7 @@ export default function MobileMoneyPayment({
                   <button
                     type="button"
                     onClick={resetPayment}
-                    disabled={disabled || checking}
+                    disabled={disabled || checking || review}
                     className={`rounded-xl border px-3 py-2 text-xs font-semibold disabled:opacity-60 ${
                       isDark ? "border-white/10 text-slate-300" : "border-slate-200 text-slate-600"
                     }`}
@@ -360,11 +389,17 @@ export default function MobileMoneyPayment({
                 <button
                   type="button"
                   onClick={startPayment}
-                  disabled={disabled || starting || (!useCard && !phone.trim()) || !config?.configured || !docConfig?.configured}
+                  disabled={disabled || starting || checking || (!useCard && !phone.trim()) || !config?.configured || !docConfig?.configured}
                   className="w-full rounded-xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 hover:bg-emerald-600 disabled:opacity-60"
                 >
                   {starting ? "Préparation du paiement..." : useCard ? "Préparer le paiement Visa" : "Effectuer le paiement par Mobile Money"}
                 </button>
+                {!useCard && phone.trim() && (
+                  <button type="button" onClick={recoverPayment} disabled={disabled || starting || checking}
+                    className="w-full rounded-xl border border-emerald-500/50 px-4 py-3 text-sm font-semibold disabled:opacity-60">
+                    {checking ? "Vérification…" : "Déjà débité ? Retrouver mon paiement sans repayer"}
+                  </button>
+                )}
               </div>
             )}
 
